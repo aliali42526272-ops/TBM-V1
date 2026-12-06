@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TEAM BRAZIL | Key Generator API</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Cairo:wght@400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    :root {
+        --bg-main: #050508;
+        --bg-card: #0d0914;
+        --purple: #a855f7;
+        --purple-glow: rgba(168, 85, 247, 0.4);
+        --cyan: #00f0ff;
+        --cyan-glow: rgba(0, 240, 255, 0.4);
+        --white: #ffffff;
+        --red: #ff0033;
+        --red-glow: rgba(255, 0, 51, 0.6);
+        --text-sub: #7a7a8c;
+        --border-dim: rgba(255, 255, 255, 0.05);
+        --border-color: rgba(168, 85, 247, 0.3);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+    
+    body { 
+        background-color: var(--bg-main); color: var(--white); 
+        min-height: 100vh; display: flex; justify-content: center; align-items: center;
+        overflow: hidden; position: relative;
+        background-image: 
+            radial-gradient(circle at 50% -20%, rgba(168, 85, 247, 0.15) 0%, transparent 60%),
+            linear-gradient(rgba(168, 85, 247, 0.03) 1px, transparent 1px), 
+            linear-gradient(90deg, rgba(168, 85, 247, 0.03) 1px, transparent 1px);
+        background-size: 100% 100%, 40px 40px, 40px 40px;
+    }
+
+    .scanlines {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.3) 50%, rgba(0,0,0,0.3));
+        background-size: 100% 4px;
+        z-index: 9999; pointer-events: none; opacity: 0.4;
+    }
+
+    /* ═══ الصندوق الرئيسي ═══ */
+    .generator-card {
+        background: var(--bg-card); border: 1px solid var(--border-color);
+        border-top: 4px solid var(--cyan); position: relative; z-index: 10;
+        border-radius: 20px; padding: 40px 30px; width: 90%; max-width: 450px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.9), 0 0 30px var(--cyan-glow); text-align: center;
+        transition: 0.5s;
+    }
+
+    .logo-icon { 
+        width: 80px; height: 80px; margin: 0 auto 20px; border-radius: 50%; 
+        border: 2px solid var(--purple); background: #000; 
+        display: flex; justify-content: center; align-items: center; 
+        box-shadow: 0 0 25px var(--purple-glow); font-size: 40px; color: var(--purple); 
+        animation: pulseLogo 2s infinite alternate; cursor: pointer;
+    }
+    @keyframes pulseLogo {
+        0% { transform: scale(1); box-shadow: 0 0 15px var(--purple-glow); }
+        100% { transform: scale(1.05); box-shadow: 0 0 45px var(--purple-glow); }
+    }
+
+    .title { font-family: 'Orbitron', sans-serif; font-size: 24px; font-weight: 900; letter-spacing: 2px; margin-bottom: 5px; }
+    .title span { color: var(--cyan); }
+    .subtitle { font-size: 13px; color: var(--text-sub); letter-spacing: 2px; margin-bottom: 30px; }
+
+    .counter-box {
+        background: #000; border: 1px solid #333; padding: 15px; border-radius: 10px;
+        margin-bottom: 20px; font-family: 'Share Tech Mono', monospace;
+        display: flex; justify-content: space-between; align-items: center;
+        font-size: 14px; color: var(--text-sub);
+    }
+    .counter-box span { color: var(--cyan); font-weight: bold; font-size: 18px; }
+
+    .terminal-display {
+        background: #000; border: 1px solid #222; border-radius: 10px;
+        padding: 15px; height: 120px; overflow-y: auto;
+        font-family: 'Share Tech Mono', monospace; font-size: 13px;
+        color: #00ff41; text-align: left; direction: ltr;
+        box-shadow: inset 0 0 20px rgba(0, 255, 65, 0.1);
+        margin-bottom: 20px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .term-line { opacity: 0; animation: fadeInLine 0.2s forwards; }
+    .term-err { color: var(--red); }
+    .term-warn { color: var(--purple); }
+    @keyframes fadeInLine { to { opacity: 1; } }
+
+    .key-result {
+        background: rgba(0, 240, 255, 0.05); border: 1px dashed var(--cyan);
+        padding: 15px; border-radius: 10px; margin-bottom: 20px; display: none;
+    }
+    .key-text {
+        font-family: 'Orbitron', sans-serif; font-size: 22px; font-weight: 900;
+        color: var(--white); letter-spacing: 2px; text-shadow: 0 0 10px var(--cyan-glow);
+        margin-bottom: 10px; display: block;
+    }
+    .copy-btn {
+        background: transparent; border: 1px solid var(--cyan); color: var(--cyan);
+        padding: 5px 15px; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: bold;
+        transition: 0.3s;
+    }
+    .copy-btn:hover { background: var(--cyan); color: #000; }
+
+    .btn-generate { 
+        width: 100%; padding: 18px; 
+        background: linear-gradient(90deg, var(--cyan), #0088aa); 
+        color: #000; border: none; border-radius: 12px; 
+        font-size: 18px; font-weight: 900; font-family: 'Cairo', sans-serif; 
+        letter-spacing: 2px; cursor: pointer; transition: 0.3s; 
+        box-shadow: 0 0 20px var(--cyan-glow); 
+        display: flex; justify-content: center; align-items: center; gap: 10px;
+    }
+    .btn-generate:hover { box-shadow: 0 0 40px var(--cyan-glow); transform: translateY(-2px); }
+    .btn-generate:active { transform: scale(0.95); }
+    .btn-generate:disabled { background: #222; color: #555; box-shadow: none; cursor: not-allowed; transform: none; }
+
+    /* ═══ النوافذ المنبثقة ═══ */
+    .modal-overlay {
+        position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px);
+        z-index: 1000; display: none; justify-content: center; align-items: center;
+        flex-direction: column; padding: 20px;
+    }
+    .modal-box {
+        background: var(--bg-card); border: 1px solid var(--border-color);
+        border-radius: 15px; padding: 30px; width: 100%; max-width: 400px;
+        text-align: center; box-shadow: 0 0 50px rgba(0,0,0,0.9);
+        animation: popIn 0.3s;
+    }
+    @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    /* الكابتشا */
+    .captcha-box {
+        background: #fff; border-radius: 5px; padding: 15px;
+        display: flex; justify-content: space-between; align-items: center;
+        margin: 20px 0; cursor: pointer; user-select: none;
+    }
+    .captcha-checkbox {
+        width: 25px; height: 25px; border: 2px solid #555; border-radius: 3px;
+        display: flex; justify-content: center; align-items: center; transition: 0.2s;
+    }
+    .captcha-checkbox.checked { background: #00b33c; border-color: #00b33c; }
+    .captcha-text { color: #000; font-size: 14px; font-weight: bold; text-align: left; }
+    .captcha-logo { color: #555; font-size: 24px; }
+
+    /* ═══ حاوية الإعلان الحقيقي ═══ */
+    .real-ad-container {
+        width: 100%;
+        min-height: 250px;
+        background: #111;
+        border: 1px solid #333;
+        border-radius: 10px;
+        margin: 20px 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+        position: relative;
+    }
+    
+    .timer-text { font-size: 20px; color: var(--red); font-weight: bold; margin-bottom: 15px; font-family: 'Orbitron'; }
+    .btn-skip { 
+        width: 100%; padding: 12px; background: #333; color: #777; 
+        border: none; border-radius: 8px; font-weight: bold; font-size: 14px; 
+        cursor: not-allowed; transition: 0.3s;
+    }
+    .btn-skip.active { background: var(--purple); color: #fff; cursor: pointer; box-shadow: 0 0 15px var(--purple-glow); }
+
+    /* شاشة الخطأ */
+    #serverError {
+        display: none; flex-direction: column; align-items: center; justify-content: center;
+        text-align: center; animation: fadeIn 0.5s;
+    }
+    .error-icon { font-size: 70px; color: var(--red); margin-bottom: 20px; text-shadow: 0 0 30px var(--red-glow); animation: pulseError 1s infinite alternate; }
+    @keyframes pulseError { 0% { transform: scale(1); } 100% { transform: scale(1.1); } }
+    .error-title { font-family: 'Orbitron', sans-serif; font-size: 28px; color: var(--red); margin-bottom: 10px; font-weight: 900;}
+    .error-desc { font-size: 14px; color: var(--text-sub); line-height: 1.6; }
+    @keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+</style>
+</head>
+<body>
+
+    <div class="scanlines"></div>
+
+    <!-- شاشة التوليد الرئيسية -->
+    <div class="generator-card" id="generatorCard">
+        <div id="mainUI">
+            <div class="logo-icon" id="operatorLogo"><i class="fa-solid fa-key"></i></div>
+            <h1 class="title">TEAM <span>BRAZIL</span></h1>
+            <p class="subtitle">KEY GENERATOR API</p>
+
+            <div class="counter-box">
+                <div>Generated Keys:</div>
+                <div><span id="genCount">0</span> / 100</div>
+            </div>
+
+            <div class="terminal-display" id="terminal">
+                <div class="term-line">> System ready. Awaiting request...</div>
+            </div>
+
+            <div class="key-result" id="keyResult">
+                <span class="key-text" id="displayKey">TMB-XXXX-XXXX-XXXX</span>
+                <button class="copy-btn" onclick="copyKey()"><i class="fa-solid fa-copy"></i> COPY</button>
+            </div>
+
+            <button class="btn-generate" id="genBtn" onclick="startGeneration()">
+                <i class="fa-solid fa-microchip"></i> GENERATE KEY
+            </button>
+        </div>
+
+        <!-- شاشة الخطأ -->
+        <div id="serverError">
+            <i class="fa-solid fa-server error-icon"></i>
+            <h1 class="error-title">500 INTERNAL ERROR</h1>
+            <p class="error-desc">
+                <strong>Database Connection Lost.</strong><br>
+                All allocated keys (100/100) have been exhausted.<br>
+                Please contact the administrator to provision a new pool.
+            </p>
+        </div>
+    </div>
+
+    <!-- ═══ نافذة الكابتشا ═══ -->
+    <div class="modal-overlay" id="captchaModal">
+        <div class="modal-box">
+            <h2 style="color: var(--white); margin-bottom: 10px;">Security Check</h2>
+            <p style="color: var(--text-sub); font-size: 14px;">Please verify you are human to proceed.</p>
+            
+            <div class="captcha-box" onclick="verifyCaptcha()">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div class="captcha-checkbox" id="captchaCheck">
+                        <i class="fa-solid fa-check" style="color: white; display: none;" id="captchaIcon"></i>
+                    </div>
+                    <span class="captcha-text">I am not a robot</span>
+                </div>
+                <div class="captcha-logo"><i class="fa-solid fa-shield-halved"></i></div>
+            </div>
+
+            <button class="btn-generate" id="captchaBtn" onclick="passCaptcha()" disabled style="opacity:0.5;">VERIFY</button>
+        </div>
+    </div>
+
+    <!-- ═══ نافذة الإعلان الحقيقي ═══ -->
+    <div class="modal-overlay" id="adModal">
+        <div class="modal-box" style="max-width: 500px; padding: 20px;">
+            <h2 style="color: var(--white); margin-bottom: 5px; font-size: 18px;">Sponsored Content</h2>
+            <p style="color: var(--text-sub); font-size: 12px;">Please support us by viewing this ad.</p>
+            
+            <!-- ═══════════════════════════════════════════════════════
+                 ضع كود شبكة الإعلانات هنا (Adsterra, Monetag, AdSense)
+                 هذا iframe يعرض إعلاناً تجريبياً. استبدله بكودك.
+                 ═══════════════════════════════════════════════════════ -->
+            <div class="real-ad-container">
+                <!-- مثال تجريبي (يمكنك مسح هذا الـ iframe ووضع كود الإعلان الخاص بك) -->
+                <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&mute=1&controls=0&showinfo=0" 
+                        style="width:100%; height:250px; border:none;" 
+                        allow="autoplay">
+                </iframe>
+            </div>
+
+            <div class="timer-text" id="adTimer">5</div>
+            
+            <button class="btn-skip" id="skipBtn" onclick="finishAd()">SKIP AD</button>
+        </div>
+    </div>
+
+<script>
+    // ═══════════════════════════════════════════════════════════════
+    // 1. قائمة الأكواد (100 كود)
+    // ═══════════════════════════════════════════════════════════════
+    const ALL_KEYS = [
+        "TMB-A1B2-C3D4-E5F6", "TMB-G7H8-I9J0-K1L2", "TMB-M3N4-O5P6-Q7R8", "TMB-S9T0-U1V2-W3X4", "TMB-Y5Z6-A7B8-C9D0",
+        "TMB-E1F2-G3H4-I5J6", "TMB-K7L8-M9N0-O1P2", "TMB-Q3R4-S5T6-U7V8", "TMB-W9X0-Y1Z2-A3B4", "TMB-C5D6-E7F8-G9H0",
+        "TMB-I1J2-K3L4-M5N6", "TMB-O7P8-Q9R0-S1T2", "TMB-U3V4-W5X6-Y7Z8", "TMB-A9B0-C1D2-E3F4", "TMB-G5H6-I7J8-K9L0",
+        "TMB-M1N2-O3P4-Q5R6", "TMB-S7T8-U9V0-W1X2", "TMB-Y3Z4-A5B6-C7D8", "TMB-E9F0-G1H2-I3J4", "TMB-K5L6-M7N8-O9P0",
+        "TMB-Q1R2-S3T4-U5V6", "TMB-W7X8-Y9Z0-A1B2", "TMB-C3D4-E5F6-G7H8", "TMB-I9J0-K1L2-M3N4", "TMB-O5P6-Q7R8-S9T0",
+        "TMB-U1V2-W3X4-Y5Z6", "TMB-A7B8-C9D0-E1F2", "TMB-G3H4-I5J6-K7L8", "TMB-M9N0-O1P2-Q3R4", "TMB-S5T6-U7V8-W9X0",
+        "TMB-Y1Z2-A3B4-C5D6", "TMB-E7F8-G9H0-I1J2", "TMB-K3L4-M5N6-O7P8", "TMB-Q9R0-S1T2-U3V4", "TMB-W5X6-Y7Z8-A9B0",
+        "TMB-C1D2-E3F4-G5H6", "TMB-I7J8-K9L0-M1N2", "TMB-O3P4-Q5R6-S7T8", "TMB-U9V0-W1X2-Y3Z4", "TMB-A5B6-C7D8-E9F0",
+        "TMB-G1H2-I3J4-K5L6", "TMB-M7N8-O9P0-Q1R2", "TMB-S3T4-U5V6-W7X8", "TMB-Y9Z0-A1B2-C3D4", "TMB-E5F6-G7H8-I9J0",
+        "TMB-K1L2-M3N4-O5P6", "TMB-Q7R8-S9T0-U1V2", "TMB-W3X4-Y5Z6-A7B8", "TMB-C9D0-E1F2-G3H4", "TMB-I5J6-K7L8-M9N0",
+        "TMB-O1P2-Q3R4-S5T6", "TMB-U7V8-W9X0-Y1Z2", "TMB-A3B4-C5D6-E7F8", "TMB-G9H0-I1J2-K3L4", "TMB-M5N6-O7P8-Q9R0",
+        "TMB-S1T2-U3V4-W5X6", "TMB-Y7Z8-A9B0-C1D2", "TMB-E3F4-G5H6-I7J8", "TMB-K9L0-M1N2-O3P4", "TMB-Q5R6-S7T8-U9V0",
+        "TMB-W1X2-Y3Z4-A5B6", "TMB-C7D8-E9F0-G1H2", "TMB-I3J4-K5L6-M7N8", "TMB-O9P0-Q1R2-S3T4", "TMB-U5V6-W7X8-Y9Z0",
+        "TMB-A1B2-C3D4-E5F7", "TMB-G7H8-I9J0-K1L3", "TMB-M3N4-O5P6-Q7R9", "TMB-S9T0-U1V2-W3X5", "TMB-Y5Z6-A7B8-C9D1",
+        "TMB-E1F2-G3H4-I5J7", "TMB-K7L8-M9N0-O1P3", "TMB-Q3R4-S5T6-U7V9", "TMB-W9X0-Y1Z2-A3B5", "TMB-C5D6-E7F8-G9H1",
+        "TMB-I1J2-K3L4-M5N7", "TMB-O7P8-Q9R0-S1T3", "TMB-U3V4-W5X6-Y7Z9", "TMB-A9B0-C1D2-E3F5", "TMB-G5H6-I7J8-K9L1",
+        "TMB-M1N2-O3P4-Q5R7", "TMB-S7T8-U9V0-W1X3", "TMB-Y3Z4-A5B6-C7D9", "TMB-E9F0-G1H2-I3J5", "TMB-K5L6-M7N8-O9P1",
+        "TMB-Q1R2-S3T4-U5V7", "TMB-W7X8-Y9Z0-A1B3", "TMB-C3D4-E5F6-G7H9", "TMB-I9J0-K1L2-M3N5", "TMB-O5P6-Q7R8-S9T1",
+        "TMB-U1V2-W3X4-Y5Z7", "TMB-A7B8-C9D0-E1F3", "TMB-G3H4-I5J6-K7L9", "TMB-M9N0-O1P2-Q3R5", "TMB-S5T6-U7V8-W9X1",
+        "TMB-Y1Z2-A3B4-C5D7", "TMB-E7F8-G9H0-I1J3", "TMB-K3L4-M5N6-O7P9", "TMB-Q9R0-S1T2-U3V5", "TMB-W5X6-Y7Z8-A9B1"
+    ];
+
+    // ═══════════════════════════════════════════════════════════════
+    // 2. إدارة الحالة
+    // ═══════════════════════════════════════════════════════════════
+    let generatedCount = parseInt(localStorage.getItem('tmb_gen_count') || '0');
+    const genCountEl = document.getElementById('genCount');
+    const terminal = document.getElementById('terminal');
+    
+    genCountEl.innerText = generatedCount;
+
+    if (generatedCount >= 100) {
+        showServerError();
+    }
+
+    document.addEventListener('contextmenu', event => event.preventDefault());
+
+    // ═══════════════════════════════════════════════════════════════
+    // 3. نظام التوليد المعقد (The Hurdles)
+    // ═══════════════════════════════════════════════════════════════
+    function startGeneration() {
+        if (generatedCount >= 100) {
+            showServerError();
+            return;
+        }
+        document.getElementById('genBtn').disabled = true;
+        document.getElementById('captchaModal').style.display = 'flex';
+    }
+
+    let isCaptchaChecked = false;
+    function verifyCaptcha() {
+        if(isCaptchaChecked) return;
+        isCaptchaChecked = true;
+        
+        document.getElementById('captchaCheck').classList.add('checked');
+        document.getElementById('captchaIcon').style.display = 'block';
+        
+        const btn = document.getElementById('captchaBtn');
+        btn.disabled = false;
+        btn.style.opacity = '1';
+    }
+
+    function passCaptcha() {
+        document.getElementById('captchaModal').style.display = 'none';
+        document.getElementById('adModal').style.display = 'flex';
+        
+        isCaptchaChecked = false;
+        document.getElementById('captchaCheck').classList.remove('checked');
+        document.getElementById('captchaIcon').style.display = 'none';
+        document.getElementById('captchaBtn').disabled = true;
+        document.getElementById('captchaBtn').style.opacity = '0.5';
+
+        startAdTimer();
+    }
+
+    function startAdTimer() {
+        let timeLeft = 5; 
+        const timerEl = document.getElementById('adTimer');
+        const skipBtn = document.getElementById('skipBtn');
+        
+        timerEl.innerText = timeLeft;
+        skipBtn.classList.remove('active');
+        skipBtn.innerText = `WAIT ${timeLeft}s`;
+
+        const interval = setInterval(() => {
+            timeLeft--;
+            timerEl.innerText = timeLeft;
+            skipBtn.innerText = `WAIT ${timeLeft}s`;
+
+            if (timeLeft <= 0) {
+                clearInterval(interval);
+                timerEl.innerText = "READY";
+                skipBtn.classList.add('active');
+                skipBtn.innerText = "SKIP AD & GET KEY";
+            }
+        }, 1000);
+    }
+
+    function finishAd() {
+        const skipBtn = document.getElementById('skipBtn');
+        if (!skipBtn.classList.contains('active')) return; 
+
+        document.getElementById('adModal').style.display = 'none';
+        
+        const genBtn = document.getElementById('genBtn');
+        genBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> FETCHING...';
+        terminal.innerHTML = '';
+        document.getElementById('keyResult').style.display = 'none';
+
+        logTerminal("Connecting to Auth Server...", "term-warn");
+        
+        setTimeout(() => {
+            logTerminal("Bypassing rate limits...");
+            setTimeout(() => {
+                logTerminal("Key retrieved successfully.", "");
+                
+                const newKey = ALL_KEYS[generatedCount];
+                document.getElementById('displayKey').innerText = newKey;
+                document.getElementById('keyResult').style.display = 'block';
+                
+                generatedCount++;
+                localStorage.setItem('tmb_gen_count', generatedCount);
+                genCountEl.innerText = generatedCount;
+
+                genBtn.disabled = false;
+                genBtn.innerHTML = '<i class="fa-solid fa-microchip"></i> GENERATE KEY';
+
+                if (generatedCount >= 100) {
+                    logTerminal("WARNING: Key pool at 100%.", "term-err");
+                    setTimeout(() => showServerError(), 2000);
+                }
+            }, 800);
+        }, 1000);
+    }
+
+    function logTerminal(text, type = '') {
+        const div = document.createElement('div');
+        div.className = `term-line ${type}`;
+        div.innerText = `> ${text}`;
+        terminal.appendChild(div);
+        terminal.scrollTop = terminal.scrollHeight;
+    }
+
+    function showServerError() {
+        document.getElementById('mainUI').style.display = 'none';
+        document.getElementById('serverError').style.display = 'flex';
+        
+        const card = document.getElementById('generatorCard');
+        card.style.borderColor = 'var(--red)';
+        card.style.borderTopColor = 'var(--red)';
+        card.style.boxShadow = '0 10px 40px rgba(0,0,0,0.9), 0 0 30px var(--red-glow)';
+    }
+
+    function copyKey() {
+        const key = document.getElementById('displayKey').innerText;
+        if (key.includes("XXXX")) return;
+        
+        navigator.clipboard.writeText(key).then(() => {
+            const btn = document.querySelector('.copy-btn');
+            const original = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> COPIED!';
+            btn.style.background = '#00ff41';
+            btn.style.color = '#000';
+            
+            setTimeout(() => {
+                btn.innerHTML = original;
+                btn.style.background = 'transparent';
+                btn.style.color = 'var(--cyan)';
+            }, 2000);
+        });
+    }
+
+    // مخرج سري للمشغل
+    let clickCount = 0;
+    document.getElementById('operatorLogo').addEventListener('click', () => {
+        clickCount++;
+        if(clickCount >= 5) {
+            localStorage.removeItem('tmb_gen_count');
+            location.reload();
+        }
+        setTimeout(() => clickCount = 0, 1000);
+    });
+</script>
+</body>
+</html>
