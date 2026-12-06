@@ -166,12 +166,24 @@
     }
     
     .timer-text { font-size: 20px; color: var(--red); font-weight: bold; margin-bottom: 15px; font-family: 'Orbitron'; }
+    
+    /* زر تخطي الإعلان */
     .btn-skip { 
-        width: 100%; padding: 12px; background: #333; color: #777; 
-        border: none; border-radius: 8px; font-weight: bold; font-size: 14px; 
-        cursor: not-allowed; transition: 0.3s;
+        width: 100%; padding: 15px; background: #222; color: #555; 
+        border: none; border-radius: 10px; font-weight: 900; font-size: 16px; 
+        cursor: not-allowed; transition: 0.3s; font-family: 'Cairo', sans-serif;
     }
-    .btn-skip.active { background: var(--purple); color: #fff; cursor: pointer; box-shadow: 0 0 15px var(--purple-glow); }
+    .btn-skip.active { 
+        background: var(--purple); color: #fff; 
+        cursor: pointer; box-shadow: 0 0 25px var(--purple-glow); 
+        animation: pulseBtn 1s infinite alternate;
+    }
+    .btn-skip.active:hover { background: #fff; color: #000; }
+    
+    @keyframes pulseBtn {
+        0% { transform: scale(1); }
+        100% { transform: scale(1.02); }
+    }
 
     /* شاشة الخطأ */
     #serverError {
@@ -212,7 +224,7 @@
             </div>
 
             <button class="btn-generate" id="genBtn" onclick="startGeneration()">
-                <i class="fa-solid fa-microchip"></i> GENERATE KEY
+                <i class="fa-solid fa-microchip"></i> GET CODE
             </button>
 
             <!-- زر قناة الدعم -->
@@ -253,7 +265,7 @@
         </div>
     </div>
 
-    <!-- ═══ نافذة الإعلان (فيديو قناتك) ═══ -->
+    <!-- ═══ نافذة الإعلان ═══ -->
     <div class="modal-overlay" id="adModal">
         <div class="modal-box" style="max-width: 500px; padding: 20px;">
             <h2 style="color: var(--white); margin-bottom: 5px; font-size: 18px;">Sponsored Content</h2>
@@ -261,16 +273,16 @@
             
             <div class="real-ad-container">
                 <!-- فيديو قناتك -->
-                <iframe src="https://www.youtube.com/embed/QPgbEaA_H5A?autoplay=1&mute=1&controls=1&rel=0" 
-                        style="width:100%; height:250px; border:none;" 
-                        allow="autoplay; encrypted-media" 
-                        allowfullscreen>
+                <iframe src="https://www.youtube.com/embed/QPgbEaA_H5A?autoplay=1&mute=1&controls=0&rel=0" 
+                        style="width:100%; height:250px; border:none; pointer-events: none;" 
+                        allow="autoplay; encrypted-media">
                 </iframe>
             </div>
 
             <div class="timer-text" id="adTimer">5</div>
             
-            <button class="btn-skip" id="skipBtn" onclick="finishAd()">SKIP AD</button>
+            <!-- زر التخطي (يبدأ معطلاً) -->
+            <button class="btn-skip" id="skipBtn" onclick="finishAd()" disabled>WAIT 5s</button>
         </div>
     </div>
 
@@ -317,7 +329,7 @@
     document.addEventListener('contextmenu', event => event.preventDefault());
 
     // ═══════════════════════════════════════════════════════════════
-    // 3. نظام التوليد المعقد
+    // 3. نظام التوليد
     // ═══════════════════════════════════════════════════════════════
     function startGeneration() {
         if (generatedCount >= 100) {
@@ -355,35 +367,41 @@
     }
 
     function startAdTimer() {
-        let timeLeft = 5; // مدة الإعلان
+        let timeLeft = 5; 
         const timerEl = document.getElementById('adTimer');
         const skipBtn = document.getElementById('skipBtn');
         
-        timerEl.innerText = timeLeft;
+        skipBtn.disabled = true; // تعطيل الزر
         skipBtn.classList.remove('active');
         skipBtn.innerText = `WAIT ${timeLeft}s`;
+        timerEl.innerText = timeLeft;
 
-        const interval = setInterval(() => {
+        // إيقاف أي عداد قديم إذا وجد
+        if(window.adInterval) clearInterval(window.adInterval);
+
+        window.adInterval = setInterval(() => {
             timeLeft--;
             timerEl.innerText = timeLeft;
             skipBtn.innerText = `WAIT ${timeLeft}s`;
 
             if (timeLeft <= 0) {
-                clearInterval(interval);
+                clearInterval(window.adInterval);
                 timerEl.innerText = "READY";
                 skipBtn.classList.add('active');
-                skipBtn.innerText = "SKIP AD & GET KEY";
+                skipBtn.disabled = false; // تفعيل الزر
+                skipBtn.innerText = "SKIP AD & GET CODE";
             }
         }, 1000);
     }
 
     function finishAd() {
         const skipBtn = document.getElementById('skipBtn');
-        if (!skipBtn.classList.contains('active')) return; 
+        if (skipBtn.disabled) return; // لا تفعل شيئاً إذا كان الزر معطلاً
 
         document.getElementById('adModal').style.display = 'none';
         
         const genBtn = document.getElementById('genBtn');
+        genBtn.disabled = true; // تعطيل الزر الرئيسي مؤقتاً
         genBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> FETCHING...';
         terminal.innerHTML = '';
         document.getElementById('keyResult').style.display = 'none';
@@ -401,21 +419,4 @@
                 
                 generatedCount++;
                 localStorage.setItem('tmb_gen_count', generatedCount);
-                genCountEl.innerText = generatedCount;
-
-                genBtn.disabled = false;
-                genBtn.innerHTML = '<i class="fa-solid fa-microchip"></i> GENERATE KEY';
-
-                if (generatedCount >= 100) {
-                    logTerminal("WARNING: Key pool at 100%.", "term-err");
-                    setTimeout(() => showServerError(), 2000);
-                }
-            }, 800);
-        }, 1000);
-    }
-
-    function logTerminal(text, type = '') {
-        const div = document.createElement('div');
-        div.className = `term-line ${type}`;
-        div.innerText = `> ${text}`;
-        terminal.appendChild(</html>
+                genCountEl.innerTe
