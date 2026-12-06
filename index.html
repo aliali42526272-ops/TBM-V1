@@ -17,6 +17,7 @@
         --white: #ffffff;
         --red: #ff0033;
         --red-glow: rgba(255, 0, 51, 0.6);
+        --wa: #25d366;
         --text-sub: #7a7a8c;
         --border-dim: rgba(255, 255, 255, 0.05);
         --border-color: rgba(168, 85, 247, 0.3);
@@ -117,6 +118,17 @@
     .btn-generate:active { transform: scale(0.95); }
     .btn-generate:disabled { background: #222; color: #555; box-shadow: none; cursor: not-allowed; transform: none; }
 
+    /* زر قناة الدعم */
+    .btn-wa {
+        display: flex; justify-content: center; align-items: center; gap: 10px;
+        width: 100%; padding: 15px; margin-top: 15px;
+        background: var(--wa); color: #000; text-decoration: none;
+        border-radius: 12px; font-weight: 900; font-size: 16px;
+        transition: 0.3s; box-shadow: 0 0 20px rgba(37, 211, 102, 0.3);
+    }
+    .btn-wa:hover { background: #fff; box-shadow: 0 0 35px rgba(255, 255, 255, 0.8); transform: translateY(-2px); }
+    .btn-wa:active { transform: scale(0.95); }
+
     /* ═══ النوافذ المنبثقة ═══ */
     .modal-overlay {
         position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px);
@@ -145,19 +157,12 @@
     .captcha-text { color: #000; font-size: 14px; font-weight: bold; text-align: left; }
     .captcha-logo { color: #555; font-size: 24px; }
 
-    /* ═══ حاوية الإعلان الحقيقي ═══ */
+    /* حاوية الإعلان */
     .real-ad-container {
-        width: 100%;
-        min-height: 250px;
-        background: #111;
-        border: 1px solid #333;
-        border-radius: 10px;
-        margin: 20px 0;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        overflow: hidden;
-        position: relative;
+        width: 100%; min-height: 250px; background: #000;
+        border: 1px solid #333; border-radius: 10px;
+        margin: 20px 0; display: flex; justify-content: center;
+        align-items: center; overflow: hidden; position: relative;
     }
     
     .timer-text { font-size: 20px; color: var(--red); font-weight: bold; margin-bottom: 15px; font-family: 'Orbitron'; }
@@ -209,6 +214,11 @@
             <button class="btn-generate" id="genBtn" onclick="startGeneration()">
                 <i class="fa-solid fa-microchip"></i> GENERATE KEY
             </button>
+
+            <!-- زر قناة الدعم -->
+            <a href="https://whatsapp.com/channel/0029VbBnLG6DTkK1U1sZIt3p" target="_blank" class="btn-wa">
+                <i class="fa-brands fa-whatsapp" style="font-size: 20px;"></i> Join Support Channel
+            </a>
         </div>
 
         <!-- شاشة الخطأ -->
@@ -243,21 +253,18 @@
         </div>
     </div>
 
-    <!-- ═══ نافذة الإعلان الحقيقي ═══ -->
+    <!-- ═══ نافذة الإعلان (فيديو قناتك) ═══ -->
     <div class="modal-overlay" id="adModal">
         <div class="modal-box" style="max-width: 500px; padding: 20px;">
             <h2 style="color: var(--white); margin-bottom: 5px; font-size: 18px;">Sponsored Content</h2>
-            <p style="color: var(--text-sub); font-size: 12px;">Please support us by viewing this ad.</p>
+            <p style="color: var(--text-sub); font-size: 12px;">Please support us by watching the video.</p>
             
-            <!-- ═══════════════════════════════════════════════════════
-                 ضع كود شبكة الإعلانات هنا (Adsterra, Monetag, AdSense)
-                 هذا iframe يعرض إعلاناً تجريبياً. استبدله بكودك.
-                 ═══════════════════════════════════════════════════════ -->
             <div class="real-ad-container">
-                <!-- مثال تجريبي (يمكنك مسح هذا الـ iframe ووضع كود الإعلان الخاص بك) -->
-                <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&mute=1&controls=0&showinfo=0" 
+                <!-- فيديو قناتك -->
+                <iframe src="https://www.youtube.com/embed/QPgbEaA_H5A?autoplay=1&mute=1&controls=1&rel=0" 
                         style="width:100%; height:250px; border:none;" 
-                        allow="autoplay">
+                        allow="autoplay; encrypted-media" 
+                        allowfullscreen>
                 </iframe>
             </div>
 
@@ -310,7 +317,7 @@
     document.addEventListener('contextmenu', event => event.preventDefault());
 
     // ═══════════════════════════════════════════════════════════════
-    // 3. نظام التوليد المعقد (The Hurdles)
+    // 3. نظام التوليد المعقد
     // ═══════════════════════════════════════════════════════════════
     function startGeneration() {
         if (generatedCount >= 100) {
@@ -348,7 +355,7 @@
     }
 
     function startAdTimer() {
-        let timeLeft = 5; 
+        let timeLeft = 5; // مدة الإعلان
         const timerEl = document.getElementById('adTimer');
         const skipBtn = document.getElementById('skipBtn');
         
@@ -411,49 +418,4 @@
         const div = document.createElement('div');
         div.className = `term-line ${type}`;
         div.innerText = `> ${text}`;
-        terminal.appendChild(div);
-        terminal.scrollTop = terminal.scrollHeight;
-    }
-
-    function showServerError() {
-        document.getElementById('mainUI').style.display = 'none';
-        document.getElementById('serverError').style.display = 'flex';
-        
-        const card = document.getElementById('generatorCard');
-        card.style.borderColor = 'var(--red)';
-        card.style.borderTopColor = 'var(--red)';
-        card.style.boxShadow = '0 10px 40px rgba(0,0,0,0.9), 0 0 30px var(--red-glow)';
-    }
-
-    function copyKey() {
-        const key = document.getElementById('displayKey').innerText;
-        if (key.includes("XXXX")) return;
-        
-        navigator.clipboard.writeText(key).then(() => {
-            const btn = document.querySelector('.copy-btn');
-            const original = btn.innerHTML;
-            btn.innerHTML = '<i class="fa-solid fa-check"></i> COPIED!';
-            btn.style.background = '#00ff41';
-            btn.style.color = '#000';
-            
-            setTimeout(() => {
-                btn.innerHTML = original;
-                btn.style.background = 'transparent';
-                btn.style.color = 'var(--cyan)';
-            }, 2000);
-        });
-    }
-
-    // مخرج سري للمشغل
-    let clickCount = 0;
-    document.getElementById('operatorLogo').addEventListener('click', () => {
-        clickCount++;
-        if(clickCount >= 5) {
-            localStorage.removeItem('tmb_gen_count');
-            location.reload();
-        }
-        setTimeout(() => clickCount = 0, 1000);
-    });
-</script>
-</body>
-</html>
+        terminal.appendChild(</html>
